@@ -4,7 +4,8 @@
 
 A five-class computer vision research prototype that detects workers and personal protective equipment (PPE), associates PPE with individual workers, tracks them across video frames and identifies persistent potential violations inside a configurable danger zone. An interactive Streamlit dashboard presents the complete experimental workflow and supports live testing with trained YOLO11n and RT-DETR-L detectors.
 
-**Student:** Khubaib Muhammad (01-136232-023)  
+**Student:** Khubaib Muhammad (01-136232-023) 
+**Student:** Kashan Maqsood (01-136232-022) 
 **Programme:** BS Artificial Intelligence, Semester 7 — Bahria University Islamabad
 
 > **Research prototype, not a safety-certified system.** Detection results and potential alerts require human review. Unknown PPE status is not evidence of compliance or a confirmed violation. The recorded clip has no independent event or tracking ground truth.
