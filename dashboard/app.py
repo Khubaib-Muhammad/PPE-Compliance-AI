@@ -1,10 +1,11 @@
-"""PPE-Compliance-AI interactive local dashboard.
+"""PPE-Compliance-AI interactive local and cloud dashboard.
 Place in dashboard/app.py and run python -m streamlit run dashboard/app.py.
 """
 from pathlib import Path
 import hashlib
 import json
 import math
+import os
 import sys
 import tempfile
 import time
@@ -20,6 +21,25 @@ st.set_page_config(page_title="PPE Compliance AI", layout="wide", initial_sideba
 if ROOT is None:
     st.error("Place this file inside the PPE-Compliance-AI project (dashboard/app.py). Run notebook 18 first.")
     st.stop()
+def setting(name, default=None):
+    value=os.environ.get(name)
+    if value is not None:
+        return value
+    try:
+        return st.secrets.get(name,default)
+    except Exception:
+        # Local setup needs no secrets.toml.
+        return default
+
+def flag(name, default=False):
+    return str(setting(name,default)).strip().lower() in ("1","true","yes","on")
+
+CLOUD=flag("PPE_CLOUD_MODE",False)
+ENABLE_RTDETR=not CLOUD or flag("PPE_ENABLE_RTDETR",False)
+CLOUD_MAX_MB=40
+CLOUD_MAX_SIDE=960
+CLOUD_WALL_SECONDS=90
+
 sys.path.insert(0, str(ROOT))
 from src.association.spatial import Detection, associate, worker_status
 from src.tracking.worker_tracker import WorkerTracker
@@ -120,24 +140,51 @@ def detector_options(selection):
     }
 
 
-def load_detector(config):
-    """Use trained five-class local checkpoints, never generic COCO weights."""
-    from ultralytics import YOLO, RTDETR
+def checkpoint_path(config):
+    """Resolve only the project's trusted checkpoint, and verify its recorded SHA256."""
     path = ROOT / config["model_path"]
-    if not path.is_file():
-        raise FileNotFoundError(f"Trained checkpoint missing: {path}. Extract the experiment artifacts first.")
     metadata = path.parent / "checkpoint_metadata.json"
     expected = config.get("sha256")
     if expected is None:
         if not metadata.is_file():
-            raise FileNotFoundError(f"Missing checkpoint verification metadata: {metadata}")
+            raise FileNotFoundError(f"Missing checkpoint verification metadata: {metadata.name} ({config['experiment']})")
         expected = load(metadata)["best.pt"]["sha256"]
-    if digest(path) != expected:
-        raise RuntimeError(f"Checkpoint checksum mismatch: {path}")
-    model = RTDETR(str(path)) if config["family"] == "RTDETR" else YOLO(str(path),task="detect")
-    if len(model.names) != 5 or [model.names[i] for i in range(5)] != NAMES:
+    if not isinstance(expected,str) or len(expected)!=64 or any(c not in "0123456789abcdefABCDEF" for c in expected):
+        raise RuntimeError("Invalid recorded checkpoint SHA256.")
+    if not path.is_file():
+        repo=str(setting("PPE_HF_REPO","")).strip()
+        token=setting("PPE_HF_TOKEN","")
+        if not repo or not token:
+            raise FileNotFoundError("Trained checkpoint unavailable. Restore local best.pt or configure PPE_HF_REPO and PPE_HF_TOKEN in private Streamlit Secrets.")
+        from huggingface_hub import hf_hub_download
+        filename={"E01":"E01-best.pt","E02":"E02-best.pt"}[config["experiment"]]
+        try:
+            path=Path(hf_hub_download(repo_id=repo, filename=filename, repo_type="model", token=str(token)))
+        except Exception as exc:
+            raise RuntimeError(f"Private checkpoint download failed ({type(exc).__name__}). Verify the repository, filename and read token.") from None
+    if digest(path).lower() != expected.lower():
+        raise RuntimeError(f"Checkpoint SHA256 mismatch for {config['experiment']}; refusing model load.")
+    return path,expected
+
+
+def load_detector(config):
+    """Use trained verified five-class weights; no generic COCO fallback."""
+    path,expected=checkpoint_path(config)
+    from ultralytics import YOLO, RTDETR
+    model=RTDETR(str(path)) if config["family"]=="RTDETR" else YOLO(str(path),task="detect")
+    if len(model.names)!=5 or [model.names[i] for i in range(5)]!=NAMES:
         raise RuntimeError("This checkpoint does not have the project's five PPE classes.")
-    return model, expected
+    return model,expected
+
+
+def available_sources():
+    sources=[]
+    if not CLOUD and all((TRACK_ROOT/f).is_file() for f in ("tracking_summary.json","worker_observations.csv","frame_metrics.csv")):
+        sources.append("Saved demonstration")
+    if not CLOUD and (ROOT/"assets/videos/construction_test_01.mp4").is_file():
+        sources.append("Run built-in video live")
+    sources.append("Upload a new video")
+    return sources
 
 
 def add_aliases(mapping, track_ids):
@@ -226,7 +273,7 @@ def read_saved():
 def run_uploaded(video_path, stride, limit, progress, zone, threshold, preview, status, raw_preview, config, model_label, condition, intensity):
     """One detector pass per sampled frame; person-only ByteTrack; retain metadata, not images."""
     import torch
-    torch.set_num_threads(3);cv2.setNumThreads(1)
+    torch.set_num_threads(2 if CLOUD else 3);cv2.setNumThreads(1)
     model, checkpoint_hash = load_detector(config)
     predict_args = dict(imgsz=int(config["imgsz"]),device="cpu",conf=.10,
                         rect=False,max_det=300,verbose=False,save=False)
@@ -239,6 +286,12 @@ def run_uploaded(video_path, stride, limit, progress, zone, threshold, preview, 
     n=int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     if not math.isfinite(fps) or fps<=0 or w<=0 or h<=0:
         cap.release();raise ValueError("Invalid video metadata")
+    if CLOUD:
+        if w*h>3840*2160 or max(w,h)>4096:
+            cap.release()
+            raise ValueError("Cloud demo accepts video up to 4K; choose a short 720p or 1080p clip.")
+        resize_scale=min(1.0,CLOUD_MAX_SIDE/max(w,h))
+        w,h=max(1,round(w*resize_scale)),max(1,round(h*resize_scale))
     tracker=WorkerTracker(fps/stride)
     workers=[];frames=[];frame_idx=0;processed=0;start=time.perf_counter();truncated=False
     mapping={};ongoing={};alert_count=0
@@ -251,7 +304,10 @@ def run_uploaded(video_path, stride, limit, progress, zone, threshold, preview, 
             if not ok:break
             idx=frame_idx;frame_idx+=1
             if idx%stride:continue
-            if processed>=limit:truncated=True;break
+            if processed>=limit or (CLOUD and processed and time.perf_counter()-start>=CLOUD_WALL_SECONDS):
+                truncated=True;break
+            if CLOUD and (frame.shape[1],frame.shape[0])!=(w,h):
+                frame=cv2.resize(frame,(w,h),interpolation=cv2.INTER_AREA)
             frame=distort_frame(frame,condition,intensity,idx)
             res=model.predict(frame,**predict_args)[0]
             boxes=res.boxes.cpu().numpy()
@@ -475,7 +531,9 @@ def figure_gallery(paths, key, heading="Saved visualizations"):
     st.subheader(heading)
     def label(p): return str(p.relative_to(ROOT)).replace("\\","/") if p.is_relative_to(ROOT) else p.name
     chosen=st.selectbox("Select figure",files,format_func=label,key=f"fig_{key}")
-    sensitive=any(x in chosen.name.lower() for x in ("review","sample","gallery","batch","example","annotat","prediction","qualitative","cases"))
+    sensitive=any(x in chosen.name.lower() for x in ("review","sample","gallery","batch","example","annotat","prediction","qualitative","cases","trajectories","footpoints"))
+    if CLOUD and sensitive:
+        st.caption("Private review imagery is unavailable in cloud mode.");return
     if sensitive and not st.checkbox("Display local review image (may include identifiable people)",key=f"privacy_{key}"):
         st.caption("This review image may include original source pixels. Enable only for a local demo.")
         return
@@ -707,6 +765,7 @@ st.title("PPE Compliance AI")
 st.caption("Construction-site monitoring prototype · BS Artificial Intelligence · Computer Vision CCP")
 with st.sidebar:
     st.header("Project navigation")
+    st.caption("Cloud demo" if CLOUD else "Local demo")
     page=st.radio("Page",["Overview","Dataset & EDA","Training experiments","Detector evaluation",
                           "Tracking & safety","Optimization & robustness","Live monitoring"],
                   label_visibility="collapsed")
@@ -726,15 +785,20 @@ optimized=load(TRACK_ROOT/"tracking_summary.json")
 
 with st.sidebar:
     st.header("Monitoring controls")
-    source=st.radio("Video source",["Saved demonstration","Run built-in video live","Upload a new video"])
-    display_mode=st.radio("Video display",["Local video with tracking boxes","Pixel-free privacy view"])
-    raw_preview=(display_mode=="Local video with tracking boxes")
-    if raw_preview:st.caption("Source pixels visible; local demonstration only. Not anonymized.")
+    source=st.radio("Video source",available_sources())
+    if CLOUD:
+        st.caption("Cloud mode: uploaded videos only. The original local footage and tracking records are not published.")
+    display_mode=st.radio("Video display",["Video with tracking boxes","Pixel-free privacy view"],index=1 if CLOUD else 0)
+    raw_preview=(display_mode=="Video with tracking boxes")
+    if raw_preview:st.caption("Source pixels visible, not anonymized. Do not upload or display footage without permission.")
     if source == "Saved demonstration":
         st.caption("Saved replay: YOLO11n optimized, original video. Use a live source to switch detectors or apply distortions.")
     else:
         st.subheader("Detector")
         models=detector_options(selection)
+        if not ENABLE_RTDETR:
+            models={k:v for k,v in models.items() if v["family"]!="RTDETR"}
+            st.caption("RT-DETR-L is disabled by default on free cloud hosting; an administrator can enable it in Secrets.")
         model_label=st.selectbox("Model",list(models),index=0)
         config=models[model_label]
         st.caption(f"{config['experiment']} · {config['imgsz']} px · CPU")
@@ -764,7 +828,7 @@ with st.sidebar:
     threshold=st.selectbox("Persistence (seconds)",[.5,1.,2.],index=1)
     st.caption("1.0 s is the primary rule. Other settings are what-if diagnostics; no calibrated physical boundary.")
     st.divider()
-    st.caption("Private, local-only workflow. This prototype does not certify worker safety.")
+    st.caption("Only upload authorized footage. This prototype does not certify worker safety.")
 
 if source=="Saved demonstration":
     try:run=read_saved()
@@ -772,17 +836,31 @@ if source=="Saved demonstration":
 else:
     builtin=source=="Run built-in video live"
     local_path=ROOT/"assets/videos/construction_test_01.mp4"
-    upload=None if builtin else st.sidebar.file_uploader("Local video",type=["mp4","avi","mov","mkv"])
+    authorized=True
+    if CLOUD:
+        st.sidebar.caption("Uploads are transmitted to the cloud server. Use only short footage you have permission to process remotely.")
+        authorized=st.sidebar.checkbox("I have permission to upload and process this video",value=False)
+    upload=None if builtin else st.sidebar.file_uploader("Video file",type=["mp4","avi","mov","mkv"],disabled=not authorized)
     available=local_path.is_file() if builtin else upload is not None
     if builtin and not available:
         st.sidebar.error(f"Built-in video missing: {local_path}")
-    stride=st.sidebar.selectbox("Frame stride",[1,2,3,5,10],index=0)
-    limit=st.sidebar.number_input("Maximum processed frames",min_value=50,max_value=5000,value=1000,step=50)
+    if CLOUD:
+        if upload is not None and upload.size>CLOUD_MAX_MB*1024**2:
+            st.sidebar.error(f"Video exceeds the {CLOUD_MAX_MB} MiB cloud demo limit.")
+            available=False
+        available=available and authorized
+        max_frames=40 if config["family"]=="RTDETR" else 120
+        stride=st.sidebar.selectbox("Frame stride",[1,2,3,5,10],index=3 if config["family"]=="RTDETR" else 2)
+        limit=st.sidebar.number_input("Maximum processed frames",min_value=10,max_value=max_frames,value=min(40,max_frames),step=10)
+        st.sidebar.caption(f"Cloud limits: {max_frames} sampled frames, ~{CLOUD_WALL_SECONDS}s processing budget and {CLOUD_MAX_SIDE}px preview/input long side. These settings are not the original evaluation protocol.")
+    else:
+        stride=st.sidebar.selectbox("Frame stride",[1,2,3,5,10],index=0)
+        limit=st.sidebar.number_input("Maximum processed frames",min_value=50,max_value=5000,value=1000,step=50)
     if builtin:
         identity=(str(local_path),local_path.stat().st_size,local_path.stat().st_mtime_ns) if available else None
     else:
         identity=(upload.name,hashlib.sha256(upload.getbuffer()).hexdigest()) if available else None
-    run_key=(source,identity,model_label,condition,intensity,int(stride),int(limit))
+    run_key=(source,identity,model_label,condition,intensity,int(stride),int(limit),bool(raw_preview))
     if st.sidebar.button("Start live tracking",type="primary",disabled=not available):
         st.session_state.pop("video_run",None)
         st.session_state.pop("video_run_key",None)
@@ -804,16 +882,23 @@ else:
             st.session_state["video_run"]=run_uploaded(video_path,int(stride),int(limit),bar,zone,threshold,
                 preview,status,raw_preview,config,model_label,condition,intensity)
             st.session_state["video_run_key"]=run_key
-        except Exception as ex:st.error(f"Processing failed: {type(ex).__name__}: {ex}")
+        except (ValueError,FileNotFoundError,RuntimeError) as ex:
+            st.error(f"Processing failed: {ex}")
+        except Exception as ex:
+            st.error(f"Processing failed ({type(ex).__name__}). Check the deployment logs." if CLOUD
+                     else f"Processing failed: {type(ex).__name__}: {ex}")
         finally:
             if temp:temp.unlink(missing_ok=True)
-    run=st.session_state.get("video_run") if st.session_state.get("video_run_key")==run_key else None
+    if CLOUD and not available:
+        st.session_state.pop("video_run",None)
+        st.session_state.pop("video_run_key",None)
+    run=st.session_state.get("video_run") if available and st.session_state.get("video_run_key")==run_key else None
     if run is None:
         st.info("Choose a video, detector and environmental condition, then click Start live tracking.")
         st.stop()
 
 
-if run.get("truncated"):st.warning("Uploaded run stopped at the configured frame cap; results cover only that segment.")
+if run.get("truncated"):st.warning("Run stopped at the configured frame or processing-time limit; results cover only that segment.")
 workers=run["workers"];frames=run["frames"]
 d,mapping,ev,alert_df,active,timeline=monitor_state(workers,frames,zone,run["width"],run["height"],
                                                     run["fps"],run["stride"],threshold,run["session"])
@@ -833,7 +918,7 @@ with monitor:
         raw=raw_preview and run["source_video"] is not None
         if raw_preview and not raw:
             st.caption("Live-run source frames are not retained; replay is pixel-free. Re-run tracking to see the distorted video.")
-        st.caption("Continuous replay uses recorded tracking, not new inference. Choose either live source to test new inference.")
+        st.caption("Continuous replay uses recorded tracking, not new inference. Start a live run to process a new video.")
         idx=st.select_slider("Start replay from frame / inspect a frame",options=options,value=options[0],key=f"frame_{run['session']}")
         speed=st.selectbox("Replay speed",[0.5,1.0,2.0],index=1,format_func=lambda x:f"{x:g}×")
         play=st.button("▶ Play continuous video",type="primary")
