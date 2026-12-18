@@ -6,6 +6,8 @@ import hashlib
 import json
 import math
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -38,7 +40,83 @@ CLOUD=flag("PPE_CLOUD_MODE",False)
 ENABLE_RTDETR=not CLOUD or flag("PPE_ENABLE_RTDETR",False)
 CLOUD_MAX_MB=40
 CLOUD_MAX_SIDE=960
-CLOUD_WALL_SECONDS=90
+CLOUD_VIDEO_MAX_MIB=48
+CLOUD_WALL_SECONDS=300
+RTDETR_WALL_SECONDS=180
+
+# Caps are deliberate resource safeguards, not Streamlit service guarantees.
+def sampling_plan(total, stride, limit, cover_clip):
+    stride=int(stride)
+    if cover_clip and total>0:
+        stride=max(stride,math.ceil(total/limit))
+    target=min(limit,math.ceil(total/stride)) if total>0 else limit
+    return stride,target
+
+
+class VideoEncoder:
+    """Stream rendered RGB frames to a browser-compatible, silent H.264 MP4.
+    No per-frame images are accumulated in memory; temporary files are removed.
+    """
+    def __init__(self, destination, fps):
+        self.path=Path(destination)
+        self.fps=float(fps)
+        self.proc=None
+        self.shape=None
+        self.error=None
+
+    def append(self, rgb):
+        if self.error:
+            return
+        try:
+            if self.proc is None:
+                ffmpeg=shutil.which("ffmpeg")
+                if not ffmpeg:
+                    raise RuntimeError("FFmpeg is not installed")
+                h,w=rgb.shape[:2]
+                self.shape=rgb.shape
+                self.proc=subprocess.Popen([
+                    ffmpeg,"-hide_banner","-loglevel","error","-nostdin","-y",
+                    "-f","rawvideo","-pixel_format","rgb24","-video_size",f"{w}x{h}",
+                    "-framerate",f"{self.fps:.9f}","-i","pipe:0","-an",
+                    "-vf","pad=ceil(iw/2)*2:ceil(ih/2)*2",
+                    "-c:v","libx264","-preset","ultrafast","-crf","28",
+                    "-threads","1","-pix_fmt","yuv420p","-movflags","+faststart",
+                    str(self.path)
+                ],stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            if rgb.shape!=self.shape:
+                raise ValueError("Rendered frame size changed")
+            self.proc.stdin.write(np.ascontiguousarray(rgb,dtype=np.uint8).tobytes())
+        except (OSError,ValueError,RuntimeError) as exc:
+            self.error=f"Video encoding unavailable ({type(exc).__name__})."
+            self.abort()
+
+    def finish(self, max_mib=CLOUD_VIDEO_MAX_MIB):
+        if self.error or self.proc is None:
+            return None,self.error or "No video frames encoded."
+        try:
+            self.proc.stdin.close()
+            if self.proc.wait(timeout=45)!=0:
+                raise RuntimeError("FFmpeg failed")
+            if not self.path.is_file() or not self.path.stat().st_size:
+                raise RuntimeError("Empty video output")
+            if self.path.stat().st_size>max_mib*1024**2:
+                return None,f"MP4 exceeds the {max_mib} MiB session limit."
+            return self.path.read_bytes(),None
+        except (OSError,RuntimeError,subprocess.TimeoutExpired) as exc:
+            return None,f"Video encoding unavailable ({type(exc).__name__})."
+        finally:
+            self.abort()
+
+    def abort(self):
+        if self.proc is not None:
+            if self.proc.poll() is None:
+                self.proc.kill()
+            try:
+                self.proc.stdin.close()
+            except (OSError,ValueError):
+                pass
+            self.proc.wait()
+            self.proc=None
 
 sys.path.insert(0, str(ROOT))
 from src.association.spatial import Detection, associate, worker_status
@@ -270,8 +348,8 @@ def read_saved():
             "truncated":False}
 
 
-def run_uploaded(video_path, stride, limit, progress, zone, threshold, preview, status, raw_preview, config, model_label, condition, intensity):
-    """One detector pass per sampled frame; person-only ByteTrack; retain metadata, not images."""
+def run_uploaded(video_path, stride, limit, progress, zone, threshold, preview, status, raw_preview, config, model_label, condition, intensity, cover_clip=False, wall_budget=None):
+    """One detector pass per sampled frame; person-only ByteTrack; session-only rendered MP4."""
     import torch
     torch.set_num_threads(2 if CLOUD else 3);cv2.setNumThreads(1)
     model, checkpoint_hash = load_detector(config)
@@ -292,20 +370,28 @@ def run_uploaded(video_path, stride, limit, progress, zone, threshold, preview, 
             raise ValueError("Cloud demo accepts video up to 4K; choose a short 720p or 1080p clip.")
         resize_scale=min(1.0,CLOUD_MAX_SIDE/max(w,h))
         w,h=max(1,round(w*resize_scale)),max(1,round(h*resize_scale))
+    stride,target=sampling_plan(n,stride,limit,cover_clip)
     tracker=WorkerTracker(fps/stride)
     workers=[];frames=[];frame_idx=0;processed=0;start=time.perf_counter();truncated=False
     mapping={};ongoing={};alert_count=0
     live_run={"width":w,"height":h,"fps":fps,"source_video":None,
               "model_label":model_label,"condition":condition,"intensity":intensity}
-    target=min(limit,math.ceil(n/stride)) if n>0 else limit
+    preview_at=0.0
+    stop_reason=None
+    mp4=None;encoding_error=None
+    temp_dir=tempfile.TemporaryDirectory(prefix="ppe_render_")
+    encoder=VideoEncoder(Path(temp_dir.name)/"annotated.mp4",fps/stride)
+    progress.progress(0,text=f"Processing {target} sampled frames (stride {stride})...")
     try:
         while True:
             ok,frame=cap.read()
             if not ok:break
             idx=frame_idx;frame_idx+=1
             if idx%stride:continue
-            if processed>=limit or (CLOUD and processed and time.perf_counter()-start>=CLOUD_WALL_SECONDS):
-                truncated=True;break
+            if processed>=limit:
+                truncated=True;stop_reason="frame limit";break
+            if CLOUD and processed and wall_budget is not None and time.perf_counter()-start>=wall_budget:
+                truncated=True;stop_reason="processing-time budget";break
             if CLOUD and (frame.shape[1],frame.shape[0])!=(w,h):
                 frame=cv2.resize(frame,(w,h),interpolation=cv2.INTER_AREA)
             frame=distort_frame(frame,condition,intensity,idx)
@@ -339,22 +425,43 @@ def run_uploaded(video_path, stride, limit, progress, zone, threshold, preview, 
             add_aliases(mapping,sorted(current.track_id))
             ongoing,live_active,new_alerts=live_evidence(current,idx,fps,stride,threshold,ongoing)
             alert_count+=new_alerts
-            preview.image(render_frame(live_run,current,mapping,zone,live_active,idx,
+            rendered=render_frame(live_run,current,mapping,zone,live_active,idx,
                 raw=raw_preview,frame_override=frame if raw_preview else None,
-                ppe=ds if raw_preview else None),use_container_width=True)
-            display_status(status,current,idx,fps,live_active,alert_count,mapping)
-            if processed%10==0:progress.progress(min(processed/max(1,target),.99),text=f"Processed {processed} frames")
-    finally:cap.release()
-    if not processed:raise ValueError("No frames were processed.")
-    elapsed=time.perf_counter()-start
-    progress.progress(1.0,text=f"Finished {processed} sampled frames")
+                ppe=ds if raw_preview else None)
+            encoder.append(rendered)
+            now=time.perf_counter()
+            if processed==1 or now-preview_at>=0.35:
+                preview.image(rendered,use_container_width=True)
+                display_status(status,current,idx,fps,live_active,alert_count,mapping)
+                elapsed=max(now-start,.001)
+                eta=max(0,target-processed)*elapsed/processed
+                progress.progress(min(processed/max(1,target),.99),
+                    text=f"Processed {processed}/{target} samples · source frame {idx+1}/{n or '?'} · ETA ~{eta:.0f}s")
+                preview_at=now
+        if not processed:raise ValueError("No frames were processed.")
+        if n>0 and frame_idx<n and not truncated:
+            truncated=True;stop_reason="decoder ended before reported frame count"
+        elapsed=time.perf_counter()-start
+        coverage=min(n,frame_idx) if n>0 else frame_idx
+        if truncated:
+            coverage=min(coverage,int(frames[-1]["frame"])+stride)
+        progress.progress(min(processed/max(1,target),.99),text="Finalizing playable MP4...")
+        mp4,encoding_error=encoder.finish()
+    finally:
+        cap.release()
+        encoder.abort()
+        temp_dir.cleanup()
+    progress.progress(min(processed/max(1,target),1.0) if truncated else 1.0,
+        text=f"{'Stopped: '+str(stop_reason) if truncated else 'Finished'} · {processed} sampled frames · {coverage}/{n or '?'} source frames covered")
     return dict(workers=pd.DataFrame(workers,columns=WORKER_FIELDS),frames=pd.DataFrame(frames),
                 width=w,height=h,fps=fps,stride=stride,processing_fps=processed/elapsed,
                 label=f"{model_label} · {condition} ({intensity}%)",
                 model_label=model_label,condition=condition,intensity=intensity,
                 checkpoint_sha256=checkpoint_hash,imgsz=int(config["imgsz"]),
                 session=f"live-{time.time_ns()}",
-                source_video=None,annotated_video=None,truncated=truncated)
+                source_video=None,annotated_video=None,truncated=truncated,stop_reason=stop_reason,
+                source_frame_count=n,source_frames_covered=coverage,encoded_video=mp4,
+                video_contains_source_pixels=bool(raw_preview),encoding_error=encoding_error)
 
 
 def render_frame(run, d, mapping, zone, active, idx, raw=False, frame_override=None, ppe=None):
@@ -849,24 +956,55 @@ else:
             st.sidebar.error(f"Video exceeds the {CLOUD_MAX_MB} MiB cloud demo limit.")
             available=False
         available=available and authorized
-        max_frames=40 if config["family"]=="RTDETR" else 120
-        stride=st.sidebar.selectbox("Frame stride",[1,2,3,5,10],index=3 if config["family"]=="RTDETR" else 2)
-        limit=st.sidebar.number_input("Maximum processed frames",min_value=10,max_value=max_frames,value=min(40,max_frames),step=10)
-        st.sidebar.caption(f"Cloud limits: {max_frames} sampled frames, ~{CLOUD_WALL_SECONDS}s processing budget and {CLOUD_MAX_SIDE}px preview/input long side. These settings are not the original evaluation protocol.")
+    st.sidebar.subheader("Processing mode")
+    heavy=config["family"]=="RTDETR"
+    mode=st.sidebar.selectbox("Processing mode",["Fast — whole clip (sampled)","Balanced — whole clip (sampled)",
+        "Full quality — every frame","Custom"],index=0 if CLOUD else 2)
+    if CLOUD:
+        max_frames=300 if heavy else 1000
+        wall_budget=RTDETR_WALL_SECONDS if heavy else CLOUD_WALL_SECONDS
     else:
-        stride=st.sidebar.selectbox("Frame stride",[1,2,3,5,10],index=0)
-        limit=st.sidebar.number_input("Maximum processed frames",min_value=50,max_value=5000,value=1000,step=50)
+        max_frames=5000
+        wall_budget=None
+    cover_clip=mode.startswith(("Fast","Balanced"))
+    if mode.startswith("Fast"):
+        stride=10
+        limit=min(120,max_frames)
+    elif mode.startswith("Balanced"):
+        stride=3
+        limit=min(300,max_frames)
+    elif mode.startswith("Full quality"):
+        stride=1
+        limit=max_frames
+    else:
+        stride=st.sidebar.selectbox("Frame stride",[1,2,3,5,10,15,30],index=2 if CLOUD else 0)
+        limit=st.sidebar.number_input("Maximum processed frames",min_value=10,max_value=max_frames,
+            value=min(120,max_frames),step=10)
+        cover_clip=st.sidebar.checkbox("Increase stride to cover whole clip within frame limit",value=True)
+    st.sidebar.caption(f"Requested stride: {stride} · up to {limit} inference samples.")
+    if cover_clip:
+        st.sidebar.caption("Stride may increase automatically for longer videos to cover the clip within the sample cap. Skipped frames are not inferred.")
+    if CLOUD:
+        st.sidebar.caption(f"Cloud processing budget: ~{wall_budget}s after model initialization; {CLOUD_MAX_SIDE}px input long side. Long/heavy runs may finish only a segment. Hosting resource limits can interrupt the run.")
+    if st.sidebar.button("Clear processed video / results"):
+        st.session_state.pop("video_run",None)
+        st.session_state.pop("video_run_key",None)
     if builtin:
         identity=(str(local_path),local_path.stat().st_size,local_path.stat().st_mtime_ns) if available else None
     else:
         identity=(upload.name,hashlib.sha256(upload.getbuffer()).hexdigest()) if available else None
-    run_key=(source,identity,model_label,condition,intensity,int(stride),int(limit),bool(raw_preview))
+    run_key=(source,identity,model_label,condition,intensity,int(stride),int(limit),bool(raw_preview),
+             bool(cover_clip),tuple(zone),threshold)
+    if st.session_state.get("video_run_key")!=run_key:
+        st.session_state.pop("video_run",None)
+        st.session_state.pop("video_run_key",None)
     if st.sidebar.button("Start live tracking",type="primary",disabled=not available):
         st.session_state.pop("video_run",None)
         st.session_state.pop("video_run_key",None)
         st.subheader("Live tracking")
         st.caption(f"{model_label} · {condition} ({intensity}%) · ByteTrack. "
-                   "The displayed video is the detector input with live overlays; actual display speed depends on CPU performance.")
+                   "Live preview refreshes during inference; a native MP4 player is provided after processing. "
+                   "Playback speed is based on the original video timeline, not the CPU inference speed.")
         preview=st.empty()
         status=st.empty()
         bar=st.progress(0,text="Initializing model...")
@@ -880,8 +1018,11 @@ else:
                     file.write(upload.getbuffer())
                 video_path=temp
             st.session_state["video_run"]=run_uploaded(video_path,int(stride),int(limit),bar,zone,threshold,
-                preview,status,raw_preview,config,model_label,condition,intensity)
+                preview,status,raw_preview,config,model_label,condition,intensity,
+                cover_clip=cover_clip,wall_budget=wall_budget)
             st.session_state["video_run_key"]=run_key
+            preview.empty()
+            status.empty()
         except (ValueError,FileNotFoundError,RuntimeError) as ex:
             st.error(f"Processing failed: {ex}")
         except Exception as ex:
@@ -898,7 +1039,12 @@ else:
         st.stop()
 
 
-if run.get("truncated"):st.warning("Run stopped at the configured frame or processing-time limit; results cover only that segment.")
+if run.get("truncated"):
+    st.warning(f"Partial run: {run.get('stop_reason') or 'configured limit'}; results cover only the processed segment.")
+if run.get("source_frame_count"):
+    st.caption(f"Source frames covered: {run['source_frames_covered']}/{run['source_frame_count']} · "
+               f"Model-inferred frames: {len(run['frames'])} · actual stride: {run['stride']} · "
+               f"sampled playback: {run['fps']/run['stride']:.2f} FPS. Skipped frames have no new detections.")
 workers=run["workers"];frames=run["frames"]
 d,mapping,ev,alert_df,active,timeline=monitor_state(workers,frames,zone,run["width"],run["height"],
                                                     run["fps"],run["stride"],threshold,run["session"])
@@ -916,9 +1062,23 @@ with monitor:
     with left:
         options=frames.frame.astype(int).tolist()
         raw=raw_preview and run["source_video"] is not None
+        video=run.get("encoded_video")
+        if video:
+            st.subheader("Processed video")
+            if run.get("video_contains_source_pixels"):
+                st.warning("This processed video contains source pixels and is not anonymized. Keep it private.")
+            else:
+                st.caption("Pixel-free schematic video · no original footage or audio.")
+            st.video(video,format="video/mp4")
+            st.download_button("Download processed MP4",data=video,
+                file_name="ppe_annotated.mp4" if run.get("video_contains_source_pixels") else "ppe_privacy.mp4",
+                mime="video/mp4",key=f"mp4_{run['session']}")
+            st.caption("Playback shows the recorded run; it does not rerun inference. Sampled video contains one rendered image per inferred frame.")
+        elif run.get("encoding_error"):
+            st.warning(run["encoding_error"]+" Tracking results and schematic replay are still available.")
         if raw_preview and not raw:
-            st.caption("Live-run source frames are not retained; replay is pixel-free. Re-run tracking to see the distorted video.")
-        st.caption("Continuous replay uses recorded tracking, not new inference. Start a live run to process a new video.")
+            st.caption("Frame inspector below is pixel-free for uploaded video; the MP4 above shows the selected display mode.")
+        st.caption("The frame inspector is independent of the native MP4 player's position.")
         idx=st.select_slider("Start replay from frame / inspect a frame",options=options,value=options[0],key=f"frame_{run['session']}")
         speed=st.selectbox("Replay speed",[0.5,1.0,2.0],index=1,format_func=lambda x:f"{x:g}×")
         play=st.button("▶ Play continuous video",type="primary")
