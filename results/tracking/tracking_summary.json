@@ -1,0 +1,62 @@
+{
+  "status": "tracking_diagnostics_complete",
+  "experiment": "E01",
+  "tracker": "ByteTrack",
+  "association_method": "anatomical",
+  "video": "assets\\videos\\construction_test_01.mp4",
+  "video_sha256": "0a5332539818439d837c54a63c6646e9932a0216553d563cff270a888e08a01b",
+  "checkpoint_sha256": "f259cc1d215cfa2a520eea954623c8f788b1c78f8230cf2b966f3e3a7364c1c4",
+  "test_accessed": false,
+  "ultralytics_version": "8.4.245",
+  "source_resolution": [
+    1920,
+    1080
+  ],
+  "source_fps": 29.97002997002997,
+  "source_reported_frames": 760,
+  "decoded_frames": 760,
+  "processed_frames": 760,
+  "stride": 1,
+  "effective_fps": 29.97002997002997,
+  "source_duration_sec": 25.358666666666668,
+  "imgsz": 640,
+  "detector_confidence_floor": 0.1,
+  "ppe_confidence": 0.25,
+  "tracker_config": {
+    "tracker_type": "bytetrack",
+    "track_high_thresh": 0.25,
+    "track_low_thresh": 0.1,
+    "new_track_thresh": 0.25,
+    "track_buffer": 30,
+    "match_thresh": 0.8,
+    "fuse_score": true
+  },
+  "track_ids": 31,
+  "confirmed_worker_observations": 2355,
+  "unconfirmed_worker_observations": 114,
+  "high_conf_person_tracking_coverage_pct": 95.17562420651714,
+  "track_continuity_mean_pct": 88.67742291640471,
+  "track_continuity_weighted_pct": 92.57075471698113,
+  "track_ids_with_gaps": 16,
+  "within_id_missing_sampled_frames": 189,
+  "longest_track_observations": 617,
+  "ppe_association_coverage_pct": 80.06775832862789,
+  "worker_frame_status_counts": {
+    "compliant": 805,
+    "non_compliant": 201,
+    "unknown": 1463
+  },
+  "processing_wall_sec": 106.97545159999936,
+  "pipeline_processing_fps": 7.104433668032344,
+  "timing_scope": "Decode, inference, tracking, association, drawing, encoding and notebook loop; excludes model initialization and artifact plots.",
+  "predict_mean_ms": 105.11664526319164,
+  "predict_p95_ms": 176.60393499845665,
+  "tracking_mean_ms": 1.2084255263289378,
+  "association_mean_ms": 0.09915657892634044,
+  "annotated_video": "outputs\\videos\\E01_bytetrack_tracking.mp4",
+  "limitations": [
+    "Unlabelled downloaded video; unique track IDs are not verified people. Continuity is a diagnostic, not tracking accuracy.",
+    "No temporal alert, danger-zone logic, privacy anonymization or event accuracy measured. Keep rendered video local.",
+    "Sequential CPU offline benchmark, not optimized deployment timing. Single short clip; independent capture and held-out testing remain pending."
+  ]
+}

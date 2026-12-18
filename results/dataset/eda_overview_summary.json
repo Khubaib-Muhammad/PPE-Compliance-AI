@@ -1,0 +1,36 @@
+{
+    "random_seed": 42,
+    "total_images": 1000,
+    "total_annotations": 14863,
+    "target_annotations": 7215,
+    "annotation_retention_percentage": 48.54336271277669,
+    "overall_imbalance_ratio": 4.308641975308642,
+    "training_imbalance_ratio": 4.489702517162471,
+    "images_without_target_annotations": 8,
+    "average_target_objects_per_image": 7.215,
+    "image_orientation_counts": {
+        "landscape": 577,
+        "portrait": 282,
+        "square": 141
+    },
+    "median_image_width": 2048.0,
+    "median_image_height": 1360.0,
+    "small_object_percentages_640": {
+        "Person": 27.22063037249284,
+        "helmet": 52.15736040609137,
+        "no_helmet": 63.22263222632226,
+        "no_vest": 39.15343915343915,
+        "vest": 40.03303964757709
+    },
+    "figures_generated": [
+        "01_original_class_distribution.png",
+        "02_target_class_distribution.png",
+        "03_target_split_distribution.png",
+        "04_image_resolution_distribution.png",
+        "05_image_orientation_distribution.png",
+        "06_object_density_distribution.png",
+        "07_bbox_area_distribution.png",
+        "08_object_size_distribution_640.png",
+        "09_input_resolution_comparison.png"
+    ]
+}

@@ -1,0 +1,4 @@
+method,reviewed,resolved,excluded_uncertain,reference_assigned,algorithm_assigned_all,algorithm_assigned_resolved,correct_assignments,wrong_assignments,missed_assignments,correct_rejections,ambiguous_all,unassigned_all,ownership_accuracy,assignment_precision,assignment_recall,assignment_f1,coverage_all,coverage_resolved,wrong_assignment_rate,ambiguity_rejection_rate
+ioa,56,54,2,54,56,54,54,0,0,0,0,0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.0
+center,56,54,2,54,56,54,54,0,0,0,0,0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.0
+anatomical,56,54,2,54,56,54,54,0,0,0,0,0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.0

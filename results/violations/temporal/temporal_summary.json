@@ -1,0 +1,46 @@
+{
+  "status": "temporal_violation_diagnostics_complete",
+  "test_accessed": false,
+  "video_sha256": "0a5332539818439d837c54a63c6646e9932a0216553d563cff270a888e08a01b",
+  "zone_summary_sha256": "5b9d70464e52b85d928d635b128cd088d9dbc11588e79d51e664da68a7deceb9",
+  "zone_observations_sha256": "6988e725a1e0feef851934463d7cd597866fc3f6392b62bec6bfed7ba39402e4",
+  "source_fps": 29.97002997002997,
+  "stride": 1,
+  "persistence_sec": 1.0,
+  "processed_frames": 760,
+  "candidate_episodes": 27,
+  "confirmed_in_zone_non_compliant_observations": 47,
+  "potential_alerts": 0,
+  "helmet_alerts": 0,
+  "vest_alerts": 0,
+  "longest_elapsed_evidence_sec": 0.20020000000000002,
+  "threshold_sensitivity": [
+    {
+      "persistence_sec": 0.5,
+      "candidate_episodes": 27,
+      "alert_count": 0,
+      "helmet_alerts": 0,
+      "vest_alerts": 0
+    },
+    {
+      "persistence_sec": 1.0,
+      "candidate_episodes": 27,
+      "alert_count": 0,
+      "helmet_alerts": 0,
+      "vest_alerts": 0
+    },
+    {
+      "persistence_sec": 2.0,
+      "candidate_episodes": 27,
+      "alert_count": 0,
+      "helmet_alerts": 0,
+      "vest_alerts": 0
+    }
+  ],
+  "unit_tests_passed": true,
+  "limitations": [
+    "Illustrative zone; no ground-truth event labels. Potential alerts are not confirmed real-world violations.",
+    "Unknown, untracked and discontinuous evidence interrupts episodes. This can miss persistent physical violations.",
+    "Short clip is insufficient to estimate false alerts per hour. No threshold tuned on test data."
+  ]
+}

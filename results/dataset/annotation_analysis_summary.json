@@ -1,0 +1,62 @@
+{
+    "random_seed": 42,
+    "total_images": 1000,
+    "target_annotations": 7215,
+    "ppe_annotations_analysed": 4772,
+    "images_without_target_objects": 8,
+    "images_containing_no_helmet": 428,
+    "images_containing_no_vest": 384,
+    "class_image_presence": {
+        "Person": 991,
+        "helmet": 759,
+        "no_helmet": 428,
+        "vest": 801,
+        "no_vest": 384
+    },
+    "overall_ioa_05_coverage": 99.0989103101425,
+    "overall_ioa_075_coverage": 98.30259849119865,
+    "overall_center_coverage": 99.18273260687343,
+    "ambiguous_associations_percentage": 2.8080469404861694,
+    "association_summary_by_class": {
+        "helmet": {
+            "total": 1576,
+            "mean_ioa": 0.9731464932822538,
+            "median_ioa": 1.0,
+            "no_person_percentage": 0.06345177664974619,
+            "ioa_05_coverage": 98.22335025380711,
+            "ioa_075_coverage": 97.27157360406092,
+            "center_coverage": 98.3502538071066,
+            "ambiguous_percentage": 2.1573604060913705
+        },
+        "no_helmet": {
+            "total": 813,
+            "mean_ioa": 0.9703875636502164,
+            "median_ioa": 1.0,
+            "no_person_percentage": 0.0,
+            "ioa_05_coverage": 98.4009840098401,
+            "ioa_075_coverage": 96.4329643296433,
+            "center_coverage": 98.6469864698647,
+            "ambiguous_percentage": 3.6900369003690034
+        },
+        "no_vest": {
+            "total": 567,
+            "mean_ioa": 0.9911050208849114,
+            "median_ioa": 1.0,
+            "no_person_percentage": 0.0,
+            "ioa_05_coverage": 100.0,
+            "ioa_075_coverage": 98.94179894179894,
+            "center_coverage": 100.0,
+            "ambiguous_percentage": 5.82010582010582
+        },
+        "vest": {
+            "total": 1816,
+            "mean_ioa": 0.9966475600226584,
+            "median_ioa": 1.0,
+            "no_person_percentage": 0.05506607929515419,
+            "ioa_05_coverage": 99.8898678414097,
+            "ioa_075_coverage": 99.83480176211454,
+            "center_coverage": 99.8898678414097,
+            "ambiguous_percentage": 2.0374449339207046
+        }
+    }
+}

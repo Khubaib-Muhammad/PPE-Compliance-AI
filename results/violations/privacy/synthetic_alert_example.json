@@ -1,0 +1,10 @@
+{
+  "session": "SYNTHETIC_EXAMPLE_ONLY",
+  "alert_id": 1,
+  "worker_alias": "W001",
+  "missing_item": "helmet",
+  "video_time_sec": 3.0,
+  "elapsed_evidence_sec": 1.0,
+  "event_type": "potential_persistent_ppe_violation",
+  "synthetic_example": true
+}

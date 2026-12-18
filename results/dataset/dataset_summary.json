@@ -1,0 +1,39 @@
+{
+    "total_images": 1000,
+    "expected_images": 1000,
+    "image_count_matches_readme": true,
+    "total_annotation_rows": 14863,
+    "expected_annotations": 14863,
+    "annotation_count_matches_readme": true,
+    "parsed_annotations": 14863,
+    "target_annotations": 7215,
+    "original_classes": 12,
+    "target_classes": 5,
+    "manifest_records": 1000,
+    "exact_duplicate_groups": 0,
+    "cross_split_duplicate_groups": 0,
+    "total_issues": 0,
+    "issue_counts": {},
+    "splits": {
+        "train": {
+            "images": 800,
+            "label_files": 800,
+            "missing_labels": 0,
+            "orphan_labels": 0,
+            "corrupted_images": 0,
+            "annotation_rows": 11902,
+            "valid_annotations": 11902,
+            "empty_labels": 0
+        },
+        "val": {
+            "images": 200,
+            "label_files": 200,
+            "missing_labels": 0,
+            "orphan_labels": 0,
+            "corrupted_images": 0,
+            "annotation_rows": 2961,
+            "valid_annotations": 2961,
+            "empty_labels": 0
+        }
+    }
+}

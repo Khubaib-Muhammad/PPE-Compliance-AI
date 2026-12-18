@@ -1,0 +1,4 @@
+proxy_helmet_status,compliant,non_compliant,unknown
+compliant,140,0,4
+non_compliant,0,63,2
+unknown,3,1,4

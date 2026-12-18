@@ -1,0 +1,95 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Datasets
+data/
+
+# Model weights and exported models
+models/
+*.pt
+*.pth
+*.onnx
+*.engine
+*.safetensors
+
+# Ultralytics training outputs
+runs/
+
+# Runtime outputs
+outputs/
+
+# Private video and image assets
+assets/videos/
+assets/images/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+
+# Operating system files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Experiment artifact archives
+results/detection/**/*.zip
+
+# PPE-Compliance-AI submission hygiene
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.zip
+# Frame-level and per-object diagnostics (keep aggregate summaries)
+results/tracking/*.csv
+results/optimization/optimized_tracking/*.csv
+results/violations/danger_zone/*.csv
+results/violations/temporal/*.csv
+!results/violations/temporal/persistence_sensitivity.csv
+results/violations/privacy/*alerts.csv
+results/detection/size_stratified/*_validation_predictions.csv
+results/detection/spatial_association/ppe_association_decisions.csv
+results/detection/spatial_association/worker_status_predictions.csv
+results/detection/spatial_association/matched_worker_proxy_comparison.csv
+results/detection/spatial_association/manual_validation/ownership_review_joined.csv
+results/detection/spatial_association/manual_validation/ownership_errors.csv
+results/detection/spatial_association/manual_validation/excluded_uncertain.csv
+results/detection/*/validation_plots/
+visualizations/**/*sample*.png
+visualizations/**/*review*.png
+visualizations/**/*gallery*.png
+visualizations/**/*cases*.png
+visualizations/**/*batch*.jpg
+visualizations/**/*trajectories*.png
+visualizations/**/*footpoints*.png
+dashboard/app(*).py

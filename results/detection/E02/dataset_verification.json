@@ -1,0 +1,32 @@
+{
+    "source_mode": "extracted_input_counts_and_content_fingerprint_only",
+    "archive_sha256": null,
+    "content_fingerprint_sha256": "55a707315d8ce18ae87ca1789b9b62d7251fe9b0f4369a8f14a3adbc2319f6c6",
+    "splits": {
+        "train": {
+            "images": 700,
+            "labels": 700,
+            "backgrounds": 8,
+            "class_counts": {
+                "person": 1979,
+                "helmet": 1270,
+                "no_helmet": 671,
+                "vest": 1498,
+                "no_vest": 435
+            }
+        },
+        "val": {
+            "images": 150,
+            "labels": 150,
+            "backgrounds": 0,
+            "class_counts": {
+                "person": 230,
+                "helmet": 153,
+                "no_helmet": 71,
+                "vest": 159,
+                "no_vest": 65
+            }
+        }
+    },
+    "test_included": false
+}

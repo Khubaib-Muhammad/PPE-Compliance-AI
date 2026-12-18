@@ -1,0 +1,25 @@
+{
+  "comparison": "validation_only",
+  "selected_candidate": "E01",
+  "selected_model": "YOLO11n",
+  "selection_final": false,
+  "eligible_experiments": [
+    "E01",
+    "E02"
+  ],
+  "rule": "Both recall gates, within 2 pp of best mAP50-95, prefer lower GPU latency and GFLOPs.",
+  "benchmark_protocol_differences": [],
+  "E02_minus_E01_map50_95_pp": 1.1501595648402918,
+  "E02_minus_E01_map50_pp": -1.0610448015912488,
+  "E02_over_E01_gpu_mean_latency_ratio": 4.31534811672937,
+  "E02_over_E01_training_wall_ratio": 15.726940362607639,
+  "test_accessed": false,
+  "cpu_pipeline_status": "pending",
+  "local_video_status": "pending",
+  "limitations": [
+    "Single seed; training settings differ; validation only; restricted filename group distribution.",
+    "Recorded fingerprints compared; E02 ZIP origin hash not supplied.",
+    "Fused complexity values transcribed from logs.",
+    "GPU timing excludes decoding, tracking and alerts."
+  ]
+}

@@ -1,0 +1,13 @@
+class_id,class_name,train,val,total,target_class
+0,helmet,1282,294,1576,True
+1,gloves,1548,381,1929,False
+2,vest,1476,340,1816,True
+3,boots,2003,481,2484,False
+4,goggles,612,139,751,False
+5,Person,1962,481,2443,True
+6,no_helmet,634,179,813,True
+7,no_goggle,265,82,347,False
+8,no_gloves,839,203,1042,False
+9,no_boots,569,178,747,False
+10,forklift,275,73,348,False
+11,no_vest,437,130,567,True

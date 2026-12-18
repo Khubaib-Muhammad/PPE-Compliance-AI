@@ -1,0 +1,67 @@
+{
+  "comparison": "validation_only",
+  "selected_candidate": "E01",
+  "selected_model": "YOLO11n 640",
+  "selection_final": false,
+  "eligible_experiments": [
+    "E01",
+    "E02",
+    "E04"
+  ],
+  "test_accessed": false,
+  "gpu_protocol_mismatches_except_imgsz": {
+    "E01": [],
+    "E02": [],
+    "E03": [],
+    "E04": []
+  },
+  "comparisons": [
+    {
+      "experiment": "E01",
+      "eligible": true,
+      "recall_gates_pass": true,
+      "map50_delta_vs_E01_pp": 0.0,
+      "map50_95_delta_vs_E01_pp": 0.0,
+      "no_helmet_recall_delta_vs_E01_pp": 0.0,
+      "gpu_latency_ratio_vs_E01": 1.0
+    },
+    {
+      "experiment": "E02",
+      "eligible": true,
+      "recall_gates_pass": true,
+      "map50_delta_vs_E01_pp": -1.0610448015912488,
+      "map50_95_delta_vs_E01_pp": 1.1501595648402918,
+      "no_helmet_recall_delta_vs_E01_pp": -1.6589867796625857,
+      "gpu_latency_ratio_vs_E01": 4.31534811672937
+    },
+    {
+      "experiment": "E03",
+      "eligible": false,
+      "recall_gates_pass": false,
+      "map50_delta_vs_E01_pp": 0.012184201869613887,
+      "map50_95_delta_vs_E01_pp": -0.9289857069457952,
+      "no_helmet_recall_delta_vs_E01_pp": -3.665532633192581,
+      "gpu_latency_ratio_vs_E01": 1.0389022936846302
+    },
+    {
+      "experiment": "E04",
+      "eligible": true,
+      "recall_gates_pass": true,
+      "map50_delta_vs_E01_pp": -0.3764432278101193,
+      "map50_95_delta_vs_E01_pp": 0.2690078232361004,
+      "no_helmet_recall_delta_vs_E01_pp": -0.25053607543723544,
+      "gpu_latency_ratio_vs_E01": 1.2088580901592836
+    }
+  ],
+  "e05_status": "conditional_not_run",
+  "cpu_pipeline_status": "pending",
+  "size_stratified_status": "pending",
+  "local_video_status": "pending",
+  "limitations": [
+    "Single-seed and differing training configurations/updates.",
+    "Native input resolution differs for E04.",
+    "Reference GFLOPs transcribed; 960 GFLOPs estimated.",
+    "Validation images from restricted filename group; not scene-independent proof.",
+    "GPU benchmark excludes full pipeline; size-stratified recall/AP and real-world event metrics pending."
+  ]
+}

@@ -1,0 +1,36 @@
+{
+    "dataset": "Ultralytics Construction-PPE",
+    "release": "November 2026",
+    "license": "CC BY 4.0",
+    "source_url": "https://github.com/ultralytics/assets/releases/download/v0.0.0/construction-ppe.zip",
+    "acquisition_time_utc": "2026-12-17T20:16:05.060728+00:00",
+    "archive": "data/raw/construction-ppe.zip",
+    "archive_size_bytes": 647666037,
+    "archive_sha256": "e5817aa9c73f33e525d76ca6bc6af4e4eac9dcea9bcfef1cfd1a71c09fbc1232",
+    "dataset_path": "data/raw/construction-ppe",
+    "original_classes": {
+        "0": "helmet",
+        "1": "gloves",
+        "2": "vest",
+        "3": "boots",
+        "4": "goggles",
+        "5": "Person",
+        "6": "no_helmet",
+        "7": "no_goggle",
+        "8": "no_gloves",
+        "9": "no_boots",
+        "10": "forklift",
+        "11": "no_vest"
+    },
+    "number_of_classes": 12,
+    "splits": {
+        "train": {
+            "images": 800,
+            "label_files": 800
+        },
+        "val": {
+            "images": 200,
+            "label_files": 200
+        }
+    }
+}

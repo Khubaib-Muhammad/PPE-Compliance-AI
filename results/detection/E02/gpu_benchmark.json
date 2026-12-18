@@ -1,0 +1,14 @@
+{
+    "gpu": "Tesla T4",
+    "images": 50,
+    "warmup_images": 5,
+    "imgsz": 640,
+    "batch": 1,
+    "conf": 0.25,
+    "iou": 0.7,
+    "mean_ms": 75.29087492010149,
+    "p95_ms": 78.85702960029448,
+    "fps": 13.281822014436647,
+    "postprocessing": "RT-DETR native NMS-free postprocessing",
+    "scope": "Decoded validation RGB images; synchronized predict wall time includes model preprocessing/postprocessing, not disk/video decoding, tracking or alert logic."
+}

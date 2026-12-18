@@ -1,0 +1,6 @@
+class_name,images_containing_class,percentage_of_dataset
+Person,991,99.1
+helmet,759,75.9
+no_helmet,428,42.8
+vest,801,80.10000000000001
+no_vest,384,38.4

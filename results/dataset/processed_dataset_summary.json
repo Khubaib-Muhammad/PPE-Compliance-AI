@@ -1,0 +1,60 @@
+{
+    "status": "public_dataset_prepared",
+    "seed": 42,
+    "class_map": {
+        "5": 0,
+        "0": 1,
+        "6": 2,
+        "2": 3,
+        "11": 4
+    },
+    "classes": {
+        "0": "person",
+        "1": "helmet",
+        "2": "no_helmet",
+        "3": "vest",
+        "4": "no_vest"
+    },
+    "images": 1000,
+    "target_annotations": 7215,
+    "excluded_annotations": 7648,
+    "background_images": 8,
+    "forced_train_images": 301,
+    "split_counts": {
+        "train": 700,
+        "val": 150,
+        "test": 150
+    },
+    "class_counts": {
+        "train": {
+            "person": 1979,
+            "helmet": 1270,
+            "no_helmet": 671,
+            "vest": 1498,
+            "no_vest": 435
+        },
+        "val": {
+            "person": 230,
+            "helmet": 153,
+            "no_helmet": 71,
+            "vest": 159,
+            "no_vest": 65
+        },
+        "test": {
+            "person": 234,
+            "helmet": 153,
+            "no_helmet": 71,
+            "vest": 159,
+            "no_vest": 67
+        }
+    },
+    "source_prefix_images": 293,
+    "source_prefix_split": "train",
+    "reviewed_pairs_kept_together": true,
+    "group_leakage_count": 0,
+    "exact_hash_leakage_count": 0,
+    "image_label_validation_passed": true,
+    "processed_dataset": "data/processed/construction-ppe-5class-v1",
+    "local_dataset_included": false,
+    "limitations": "Filename prefix is not verified provenance. Source-prefixed images are training-only; validation/test measure ultralytics-prefixed images only. Broader scene leakage remains possible. Local capture, imbalance intervention, and independent video checks are pending."
+}

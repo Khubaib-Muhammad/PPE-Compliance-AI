@@ -1,0 +1,128 @@
+{
+  "status": "spatial_association_implemented_validation_diagnostics_complete",
+  "split": "val",
+  "images": 150,
+  "test_accessed": false,
+  "experiment": "E01",
+  "validation_sha256": "ed90b1a3ba2e224f1d5388c30915df815eb9dc2b33c83993b32aa687a6bd20e4",
+  "prediction_csv_sha256": "ce814cda9de1ac2ef31cfcc99c0c4a79f31571cdda6df3289a7abb5b7150f243",
+  "confidence": 0.25,
+  "min_ioa": 0.5,
+  "ambiguity_margin": 0.1,
+  "degenerate_filtered": 0,
+  "unit_tests_passed": true,
+  "unit_test_output": "test_ambiguity (test_spatial_association.TestSpatialAssociation.test_ambiguity) ... ok\ntest_anatomical_rejection (test_spatial_association.TestSpatialAssociation.test_anatomical_rejection) ... ok\ntest_compliant (test_spatial_association.TestSpatialAssociation.test_compliant) ... ok\ntest_conflict (test_spatial_association.TestSpatialAssociation.test_conflict) ... ok\ntest_explicit_negative (test_spatial_association.TestSpatialAssociation.test_explicit_negative) ... ok\ntest_invalid (test_spatial_association.TestSpatialAssociation.test_invalid) ... ok\ntest_ioa (test_spatial_association.TestSpatialAssociation.test_ioa) ... ok\ntest_missing_unknown (test_spatial_association.TestSpatialAssociation.test_missing_unknown) ... ok\ntest_no_person (test_spatial_association.TestSpatialAssociation.test_no_person) ... ok\ntest_two_workers (test_spatial_association.TestSpatialAssociation.test_two_workers) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.001s\n\nOK",
+  "provisional_method": "anatomical",
+  "method_comparison": [
+    {
+      "source": "E01_predictions",
+      "method": "anatomical",
+      "total": 451,
+      "assigned": 440,
+      "ambiguous": 9,
+      "unassigned": 2,
+      "multiple_candidates": 15,
+      "assigned_pct": 97.5609756097561,
+      "ambiguous_pct": 1.9955654101995566,
+      "unassigned_pct": 0.4434589800443459,
+      "multiple_candidates_pct": 3.3259423503325944
+    },
+    {
+      "source": "E01_predictions",
+      "method": "center",
+      "total": 451,
+      "assigned": 439,
+      "ambiguous": 10,
+      "unassigned": 2,
+      "multiple_candidates": 15,
+      "assigned_pct": 97.33924611973393,
+      "ambiguous_pct": 2.2172949002217295,
+      "unassigned_pct": 0.4434589800443459,
+      "multiple_candidates_pct": 3.3259423503325944
+    },
+    {
+      "source": "E01_predictions",
+      "method": "ioa",
+      "total": 451,
+      "assigned": 439,
+      "ambiguous": 10,
+      "unassigned": 2,
+      "multiple_candidates": 15,
+      "assigned_pct": 97.33924611973393,
+      "ambiguous_pct": 2.2172949002217295,
+      "unassigned_pct": 0.4434589800443459,
+      "multiple_candidates_pct": 3.3259423503325944
+    },
+    {
+      "source": "ground_truth_boxes",
+      "method": "anatomical",
+      "total": 448,
+      "assigned": 438,
+      "ambiguous": 9,
+      "unassigned": 1,
+      "multiple_candidates": 16,
+      "assigned_pct": 97.76785714285714,
+      "ambiguous_pct": 2.0089285714285716,
+      "unassigned_pct": 0.22321428571428573,
+      "multiple_candidates_pct": 3.5714285714285716
+    },
+    {
+      "source": "ground_truth_boxes",
+      "method": "center",
+      "total": 448,
+      "assigned": 438,
+      "ambiguous": 10,
+      "unassigned": 0,
+      "multiple_candidates": 17,
+      "assigned_pct": 97.76785714285714,
+      "ambiguous_pct": 2.232142857142857,
+      "unassigned_pct": 0.0,
+      "multiple_candidates_pct": 3.794642857142857
+    },
+    {
+      "source": "ground_truth_boxes",
+      "method": "ioa",
+      "total": 448,
+      "assigned": 438,
+      "ambiguous": 10,
+      "unassigned": 0,
+      "multiple_candidates": 17,
+      "assigned_pct": 97.76785714285714,
+      "ambiguous_pct": 2.232142857142857,
+      "unassigned_pct": 0.0,
+      "multiple_candidates_pct": 3.794642857142857
+    }
+  ],
+  "anatomical_worker_states": {
+    "E01_predictions": {
+      "compliant": 103,
+      "non_compliant": 103,
+      "unknown": 19
+    },
+    "ground_truth_boxes": {
+      "compliant": 106,
+      "non_compliant": 109,
+      "unknown": 15
+    }
+  },
+  "person_matching": {
+    "iou": 0.5,
+    "matched": 217,
+    "missed_gt_persons": 13,
+    "unmatched_pred_persons": 8
+  },
+  "matched_worker_proxy_agreement": {
+    "helmet_status": 0.9539170506912442,
+    "vest_status": 0.9354838709677419,
+    "overall_status": 0.9262672811059908
+  },
+  "manual_review_images": 20,
+  "manual_review_rows": 56,
+  "manual_review_scored": false,
+  "limitations": [
+    "Box annotations are not independent ownership labels; coverage and proxy agreement are not true association accuracy.",
+    "Thresholds are provisional, not tuned or calibrated.",
+    "Frame-local IDs only; no tracking, persistence, danger zones or event validation.",
+    "No end-to-end CPU latency or independent video measured."
+  ]
+}

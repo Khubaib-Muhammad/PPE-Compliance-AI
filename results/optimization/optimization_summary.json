@@ -1,0 +1,84 @@
+{
+  "status": "cpu_optimization_complete",
+  "test_accessed": false,
+  "validation_sha256": "ed90b1a3ba2e224f1d5388c30915df815eb9dc2b33c83993b32aa687a6bd20e4",
+  "benchmark_images": 30,
+  "warmups": 5,
+  "cpu_threads_pytorch": 3,
+  "selected": {
+    "candidate": "PT480",
+    "backend": "PyTorch",
+    "imgsz": 480,
+    "model_path": "results/detection/E01/best.pt",
+    "model_sha256": "f259cc1d215cfa2a520eea954623c8f788b1c78f8230cf2b966f3e3a7364c1c4",
+    "size_mib": 5.235376358,
+    "precision": 0.9488174308,
+    "recall": 0.9290386012,
+    "map50": 0.9397507176,
+    "map50_95": 0.7875049166,
+    "person_recall": 0.9391304348,
+    "no_helmet_recall": 0.8562072349,
+    "mean_ms": 67.5299566672,
+    "p95_ms": 173.2306949993,
+    "detector_fps": 14.8082428799,
+    "map50_95_delta_pp": -1.8068881634,
+    "speedup_vs_PT640": 1.4932180469,
+    "eligible": true,
+    "selection_status": "validation_gates_passed",
+    "full_pipeline_verified": false
+  },
+  "candidates": [
+    {
+      "candidate": "PT640",
+      "backend": "PyTorch",
+      "imgsz": 640,
+      "model_path": "results/detection/E01/best.pt",
+      "model_sha256": "f259cc1d215cfa2a520eea954623c8f788b1c78f8230cf2b966f3e3a7364c1c4",
+      "size_mib": 5.235376358,
+      "precision": 0.959500347,
+      "recall": 0.944602859,
+      "map50": 0.9518975713,
+      "map50_95": 0.8055737982,
+      "person_recall": 0.9434782609,
+      "no_helmet_recall": 0.875744409,
+      "mean_ms": 100.8369499999,
+      "p95_ms": 200.1784399999,
+      "detector_fps": 9.9169996713,
+      "map50_95_delta_pp": 0.0,
+      "speedup_vs_PT640": 1.0,
+      "eligible": true
+    },
+    {
+      "candidate": "PT480",
+      "backend": "PyTorch",
+      "imgsz": 480,
+      "model_path": "results/detection/E01/best.pt",
+      "model_sha256": "f259cc1d215cfa2a520eea954623c8f788b1c78f8230cf2b966f3e3a7364c1c4",
+      "size_mib": 5.235376358,
+      "precision": 0.9488174308,
+      "recall": 0.9290386012,
+      "map50": 0.9397507176,
+      "map50_95": 0.7875049166,
+      "person_recall": 0.9391304348,
+      "no_helmet_recall": 0.8562072349,
+      "mean_ms": 67.5299566672,
+      "p95_ms": 173.2306949993,
+      "detector_fps": 14.8082428799,
+      "map50_95_delta_pp": -1.8068881634,
+      "speedup_vs_PT640": 1.4932180469,
+      "eligible": true
+    }
+  ],
+  "failed_or_skipped_candidates": [
+    {
+      "candidate": "ONNX",
+      "stage": "dependency",
+      "error": "Disabled or missing onnx/onnxruntime; no backend benchmark performed"
+    }
+  ],
+  "limitations": [
+    "Validation selection only, not final held-out test performance.",
+    "Detector-only latency excludes decode/tracking/association/rendering/encoding; 10 FPS pipeline target unverified.",
+    "ONNX Runtime may use different CPU threading and graph optimizations. Single benchmark run, no OpenVINO/INT8."
+  ]
+}

@@ -1,0 +1,4 @@
+proxy_overall_status,compliant,non_compliant,unknown
+compliant,100,1,4
+non_compliant,0,99,6
+unknown,3,2,2

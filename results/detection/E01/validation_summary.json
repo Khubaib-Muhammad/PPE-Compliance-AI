@@ -1,0 +1,63 @@
+{
+    "split": "val",
+    "images": 150,
+    "map50": 0.9518975712853865,
+    "map50_95": 0.8055737981872778,
+    "precision": 0.9595004045458561,
+    "recall": 0.9446029385307636,
+    "per_class": [
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "instances": 230,
+            "precision": 0.9694455161196891,
+            "recall": 0.9434782608695652,
+            "mAP50": 0.9585544507185105,
+            "mAP50_95": 0.8947968347949093
+        },
+        {
+            "class_id": 1,
+            "class_name": "helmet",
+            "instances": 153,
+            "precision": 1.0,
+            "recall": 0.9779087123008248,
+            "mAP50": 0.9801980198019802,
+            "mAP50_95": 0.8840026944186359
+        },
+        {
+            "class_id": 2,
+            "class_name": "no_helmet",
+            "instances": 71,
+            "precision": 0.9119921746976476,
+            "recall": 0.8757447973740906,
+            "mAP50": 0.8934891154358241,
+            "mAP50_95": 0.640357235328181
+        },
+        {
+            "class_id": 3,
+            "class_name": "vest",
+            "instances": 159,
+            "precision": 0.9814558744899098,
+            "recall": 0.9874213836477987,
+            "mAP50": 0.9849825000318939,
+            "mAP50_95": 0.8849308787376595
+        },
+        {
+            "class_id": 4,
+            "class_name": "no_vest",
+            "instances": 65,
+            "precision": 0.9346084574220337,
+            "recall": 0.9384615384615385,
+            "mAP50": 0.9422637704387242,
+            "mAP50_95": 0.7237813476570024
+        }
+    ],
+    "validator_speed_ms_per_image": {
+        "preprocess": 1.588399686664464,
+        "inference": 5.004992600000453,
+        "loss": 0.0027521333383144033,
+        "postprocess": 1.763530046670591
+    },
+    "approx_validator_processing_fps": 119.66127721577962,
+    "notes": "Validation recall is reported at Ultralytics' metric-selected operating point. Timing excludes the full video pipeline. These are not final held-out test results."
+}

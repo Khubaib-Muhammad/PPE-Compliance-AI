@@ -1,0 +1,38 @@
+{
+    "source_mode": "extracted_input_counts_and_content_fingerprint_only",
+    "archive_sha256": null,
+    "baseline_content_fingerprint_sha256": "55a707315d8ce18ae87ca1789b9b62d7251fe9b0f4369a8f14a3adbc2319f6c6",
+    "content_fingerprint_sha256": "cb16afb7791e0079f44402c28b5b323d0ed3c86eda483c7ebe0a0a82aa4c7763",
+    "validation_content_fingerprint_sha256": "ed90b1a3ba2e224f1d5388c30915df815eb9dc2b33c83993b32aa687a6bd20e4",
+    "manifest_sha256": "dd79b95290969576a5f10bc11a0c3dc7911ff86bb14c345b35987209334ade83",
+    "splits": {
+        "train": {
+            "images": 875,
+            "labels": 875,
+            "backgrounds": 8,
+            "class_counts": {
+                "person": 2630,
+                "no_vest": 662,
+                "no_helmet": 1012,
+                "vest": 1903,
+                "helmet": 1555
+            },
+            "unique_image_hashes": 700
+        },
+        "val": {
+            "images": 150,
+            "labels": 150,
+            "backgrounds": 0,
+            "class_counts": {
+                "helmet": 153,
+                "vest": 159,
+                "person": 230,
+                "no_vest": 65,
+                "no_helmet": 71
+            },
+            "unique_image_hashes": 150
+        }
+    },
+    "test_included": false,
+    "intentional_train_repeat_groups": 175
+}

@@ -1,0 +1,6 @@
+class_name,Person,helmet,no_helmet,vest,no_vest
+Person,991,758,428,800,384
+helmet,758,759,202,647,278
+no_helmet,428,202,428,343,214
+vest,800,647,343,801,195
+no_vest,384,278,214,195,384

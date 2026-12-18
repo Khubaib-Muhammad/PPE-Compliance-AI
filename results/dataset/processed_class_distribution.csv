@@ -1,0 +1,4 @@
+new_split,person,helmet,no_helmet,vest,no_vest
+train,1979,1270,671,1498,435
+val,230,153,71,159,65
+test,234,153,71,159,67

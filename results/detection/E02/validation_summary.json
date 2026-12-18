@@ -1,0 +1,64 @@
+{
+    "split": "val",
+    "images": 150,
+    "validation_batch": 4,
+    "map50": 0.9412871232694741,
+    "map50_95": 0.8170753938356807,
+    "precision": 0.9547648331440376,
+    "recall": 0.9337653759218465,
+    "per_class": [
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "instances": 230,
+            "precision": 0.9657223239030366,
+            "recall": 0.9478260869565217,
+            "mAP50": 0.958002039464819,
+            "mAP50_95": 0.8960257034282169
+        },
+        {
+            "class_id": 1,
+            "class_name": "helmet",
+            "instances": 153,
+            "precision": 0.986715769667319,
+            "recall": 0.970954846290112,
+            "mAP50": 0.9825553650028034,
+            "mAP50_95": 0.9022629189293999
+        },
+        {
+            "class_id": 2,
+            "class_name": "no_helmet",
+            "instances": 71,
+            "precision": 0.8727480552645221,
+            "recall": 0.8591549295774648,
+            "mAP50": 0.8461189792893656,
+            "mAP50_95": 0.6491393104695016
+        },
+        {
+            "class_id": 3,
+            "class_name": "vest",
+            "instances": 159,
+            "precision": 0.9808508546611798,
+            "recall": 0.966455204112406,
+            "mAP50": 0.980077995319641,
+            "mAP50_95": 0.9014121822775026
+        },
+        {
+            "class_id": 4,
+            "class_name": "no_vest",
+            "instances": 65,
+            "precision": 0.9677871622241307,
+            "recall": 0.924435812672728,
+            "mAP50": 0.9396812372707415,
+            "mAP50_95": 0.7365368540737837
+        }
+    ],
+    "validator_speed_ms_per_image": {
+        "preprocess": 0.9953397800563835,
+        "inference": 62.74330773322921,
+        "loss": 0.003086379995996443,
+        "postprocess": 0.23844731341038522
+    },
+    "approx_validator_processing_fps": 15.630594085412051,
+    "notes": "Validation recall is reported at Ultralytics' metric-selected operating point; timing excludes full video pipeline. RT-DETR uses native postprocessing and validation batch differs from E01. Not final held-out test results."
+}

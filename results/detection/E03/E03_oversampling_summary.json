@@ -1,0 +1,45 @@
+{
+  "status": "manifest_prepared_not_trained",
+  "experiment": "E03_yolo11n_640_oversample_seed42",
+  "seed": 42,
+  "policy": "unique weighted training-only samples; one extra copy per selected image",
+  "weight_formula": "sqrt(no_helmet / train no_helmet total + no_vest / train no_vest total)",
+  "extra_budget": 175,
+  "eligible_images": 438,
+  "extra_copies": 175,
+  "original_train_images": 700,
+  "unique_train_images": 700,
+  "expected_train_exposures": 875,
+  "validation_images": 150,
+  "background_train_images": 8,
+  "original_train_class_counts": {
+    "person": 1979,
+    "helmet": 1270,
+    "no_helmet": 671,
+    "vest": 1498,
+    "no_vest": 435
+  },
+  "expected_train_class_counts": {
+    "person": 2630,
+    "helmet": 1555,
+    "no_helmet": 1012,
+    "vest": 1903,
+    "no_vest": 662
+  },
+  "validation_class_counts": {
+    "person": 230,
+    "helmet": 153,
+    "no_helmet": 71,
+    "vest": 159,
+    "no_vest": 65
+  },
+  "original_imbalance_ratio": 4.549425287356322,
+  "oversampled_imbalance_ratio": 3.972809667673716,
+  "baseline_content_fingerprint_sha256": "55a707315d8ce18ae87ca1789b9b62d7251fe9b0f4369a8f14a3adbc2319f6c6",
+  "expected_oversampled_content_fingerprint_sha256": "cb16afb7791e0079f44402c28b5b323d0ed3c86eda483c7ebe0a0a82aa4c7763",
+  "validation_content_fingerprint_sha256": "ed90b1a3ba2e224f1d5388c30915df815eb9dc2b33c83993b32aa687a6bd20e4",
+  "manifest_sha256": "dd79b95290969576a5f10bc11a0c3dc7911ff86bb14c345b35987209334ade83",
+  "test_accessed": false,
+  "test_included": false,
+  "limitations": "Repeated exposures, not independent images. Majority labels co-occur and are retained. Equal epochs with more images increase training updates and wall time; compare this as a practical oversampling intervention, not a compute-matched ablation. Actual benefit must be measured on unchanged validation data."
+}

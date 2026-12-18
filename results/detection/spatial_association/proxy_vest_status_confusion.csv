@@ -1,0 +1,4 @@
+proxy_vest_status,compliant,non_compliant,unknown
+compliant,148,1,6
+non_compliant,0,53,4
+unknown,2,1,2

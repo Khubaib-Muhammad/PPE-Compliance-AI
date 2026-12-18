@@ -1,0 +1,3 @@
+source,compliant,non_compliant,unknown
+E01_predictions,103,103,19
+ground_truth_boxes,106,109,15

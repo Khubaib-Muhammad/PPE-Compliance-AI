@@ -1,0 +1,4 @@
+new_split,images
+train,700
+val,150
+test,150

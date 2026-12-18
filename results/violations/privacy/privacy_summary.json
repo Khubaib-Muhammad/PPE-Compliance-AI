@@ -1,0 +1,20 @@
+{
+  "status": "privacy_alert_output_complete",
+  "test_accessed": false,
+  "video_sha256": "0a5332539818439d837c54a63c6646e9932a0216553d563cff270a888e08a01b",
+  "temporal_summary_sha256": "79518fb18b139d3c114ec1b3ec411f843634b2b68aff8d76844afd36a6cc7e8a",
+  "actual_potential_alerts": 0,
+  "exported_alert_records": 0,
+  "session_aliases": 31,
+  "source_pixels_used_in_privacy_video": false,
+  "schematic_frames": 760,
+  "privacy_video": "outputs\\videos\\E01_privacy_monitoring.mp4",
+  "alert_csv": "outputs\\alerts\\privacy_alerts.csv",
+  "synthetic_example_separate": true,
+  "unit_tests_passed": true,
+  "limitations": [
+    "Pseudonymous aliases and box trajectories can still be linkable. No guarantee of anonymity.",
+    "No source pixels included in schematic output; basic privacy by data minimization, not validated face anonymization.",
+    "No ground-truth event labels; empty actual log is not proof of safety. Synthetic alert is not an observed event."
+  ]
+}

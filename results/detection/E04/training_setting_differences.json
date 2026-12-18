@@ -1,0 +1,9 @@
+{
+    "intended": {
+        "imgsz": {
+            "E01": 640,
+            "E04": 960
+        }
+    },
+    "unexpected": {}
+}

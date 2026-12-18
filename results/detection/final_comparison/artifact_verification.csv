@@ -1,0 +1,5 @@
+experiment,zip_files_checked,weights_hashes_verified,recorded_dataset_fingerprint,test_included,train_exposures,unique_train_images,val_images
+E01,1,True,55a707315d8ce18ae87ca1789b9b62d7251fe9b0f4369a8f14a3adbc2319f6c6,False,700,700,150
+E02,1,True,55a707315d8ce18ae87ca1789b9b62d7251fe9b0f4369a8f14a3adbc2319f6c6,False,700,700,150
+E03,1,True,cb16afb7791e0079f44402c28b5b323d0ed3c86eda483c7ebe0a0a82aa4c7763,False,875,700,150
+E04,1,True,55a707315d8ce18ae87ca1789b9b62d7251fe9b0f4369a8f14a3adbc2319f6c6,False,700,700,150

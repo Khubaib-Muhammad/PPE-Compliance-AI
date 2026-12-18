@@ -1,0 +1,21 @@
+{
+    "images_hashed": 1000,
+    "pairs_compared": 499500,
+    "phash_effective_bits": 63,
+    "dhash_bits": 64,
+    "review_distance_either_hash": 10,
+    "strong_distance_both_hashes": 6,
+    "candidate_pairs": 17,
+    "strong_candidate_pairs": 0,
+    "cross_split_candidate_pairs": 6,
+    "within_split_candidate_pairs": 11,
+    "review_pending": 0,
+    "review_same_scene": 4,
+    "review_different": 7,
+    "review_uncertain": 6,
+    "reviewed_multi_image_groups": 8,
+    "candidate_review_complete": true,
+    "reviewed_images_in_groups": 17,
+    "reviewed_cross_split_groups": 1,
+    "limitations": "Hash screening does not guarantee scene independence. All 17 flagged pairs were reviewed; broader scene and provenance checks remain necessary."
+}

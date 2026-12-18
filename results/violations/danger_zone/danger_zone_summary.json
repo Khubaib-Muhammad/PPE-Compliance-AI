@@ -1,0 +1,54 @@
+{
+  "status": "danger_zone_diagnostics_complete",
+  "test_accessed": false,
+  "video_sha256": "0a5332539818439d837c54a63c6646e9932a0216553d563cff270a888e08a01b",
+  "tracking_summary_sha256": "3be56431df391bc5c06cad7a8201eb54bc7e9ce50779f7b216cce430c39f52b0",
+  "worker_observations_sha256": "83d9f5fc36b12618eb56601362bb58a1a947b7b152ef1499bccaa5df0bc96729",
+  "zone": {
+    "name": "illustrative_danger_zone",
+    "coordinate_system": "normalized image x,y",
+    "vertices": [
+      [
+        0.2,
+        0.35
+      ],
+      [
+        0.8,
+        0.35
+      ],
+      [
+        0.95,
+        0.95
+      ],
+      [
+        0.05,
+        0.95
+      ]
+    ],
+    "boundary_inside": true,
+    "worker_anchor": "person_box_bottom_center",
+    "calibrated": false
+  },
+  "processed_frames": 760,
+  "source_fps": 29.97002997002997,
+  "stride": 1,
+  "confirmed_worker_observations": 2355,
+  "inside_confirmed_observations": 580,
+  "outside_confirmed_observations": 1775,
+  "track_ids_observed_inside": 12,
+  "frames_with_confirmed_inside": 510,
+  "inside_status_counts": {
+    "compliant": 427,
+    "non_compliant": 47,
+    "unknown": 106
+  },
+  "observed_entries": 6,
+  "observed_exits": 4,
+  "unit_tests_passed": true,
+  "annotated_video": "outputs\\videos\\E01_danger_zone.mp4",
+  "limitations": [
+    "Illustrative, not site-calibrated zone; no physical hazard ground truth.",
+    "Entries/exits count observed adjacent-frame transitions only; gaps excluded.",
+    "No persistent alerts or anonymization yet."
+  ]
+}

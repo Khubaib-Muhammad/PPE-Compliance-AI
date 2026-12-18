@@ -1,0 +1,129 @@
+{
+  "split": "val",
+  "images": 150,
+  "test_accessed": false,
+  "validation_sha256": "ed90b1a3ba2e224f1d5388c30915df815eb9dc2b33c83993b32aa687a6bd20e4",
+  "definition": "GT area after aspect-preserving resize to common 640 reference; small <1024, medium <9216, large >=9216 px2",
+  "evaluation": "custom COCO-style 101-point AP; confidence floor 0.001, max 300 total detections/image, NMS IoU 0.7; fixed recall confidence 0.25, match IoU 0.5",
+  "small_class_deltas": [
+    {
+      "class_name": "helmet",
+      "size": "small",
+      "gt_instances": 4,
+      "AP50_E04_minus_E01_pp": 1.2920248068762907,
+      "AP50_95_E04_minus_E01_pp": 0.6019575283829293,
+      "recall50_conf025_E04_minus_E01_pp": 0.0
+    },
+    {
+      "class_name": "no_helmet",
+      "size": "small",
+      "gt_instances": 10,
+      "AP50_E04_minus_E01_pp": 4.273776143771835,
+      "AP50_95_E04_minus_E01_pp": 1.6103526363211995,
+      "recall50_conf025_E04_minus_E01_pp": -9.999999999999998
+    },
+    {
+      "class_name": "no_vest",
+      "size": "small",
+      "gt_instances": 3,
+      "AP50_E04_minus_E01_pp": -16.50165016501649,
+      "AP50_95_E04_minus_E01_pp": -6.600660066006597,
+      "recall50_conf025_E04_minus_E01_pp": 0.0
+    },
+    {
+      "class_name": "person",
+      "size": "small",
+      "gt_instances": 4,
+      "AP50_E04_minus_E01_pp": 31.83882348190325,
+      "AP50_95_E04_minus_E01_pp": 24.773780091291115,
+      "recall50_conf025_E04_minus_E01_pp": 25.0
+    },
+    {
+      "class_name": "vest",
+      "size": "small",
+      "gt_instances": 1,
+      "AP50_E04_minus_E01_pp": 0.0,
+      "AP50_95_E04_minus_E01_pp": 0.0,
+      "recall50_conf025_E04_minus_E01_pp": 0.0
+    }
+  ],
+  "macro": [
+    {
+      "experiment": "E01",
+      "size": "small",
+      "gt_instances": 22,
+      "classes_with_gt": 5,
+      "AP50": 0.3192445248520373,
+      "AP50_95": 0.20203239305880022,
+      "recall50_conf025": 0.2833333333333333
+    },
+    {
+      "experiment": "E01",
+      "size": "medium",
+      "gt_instances": 227,
+      "classes_with_gt": 5,
+      "AP50": 0.8635850310590136,
+      "AP50_95": 0.6520036239389194,
+      "recall50_conf025": 0.8199206173658729
+    },
+    {
+      "experiment": "E01",
+      "size": "large",
+      "gt_instances": 429,
+      "classes_with_gt": 5,
+      "AP50": 0.9876892524442648,
+      "AP50_95": 0.8309851121072013,
+      "recall50_conf025": 0.9967515307766677
+    },
+    {
+      "experiment": "E01",
+      "size": "all",
+      "gt_instances": 678,
+      "classes_with_gt": 5,
+      "AP50": 0.9515800929673963,
+      "AP50_95": 0.8054612330961289,
+      "recall50_conf025": 0.948925168566691
+    },
+    {
+      "experiment": "E04",
+      "size": "small",
+      "gt_instances": 22,
+      "classes_with_gt": 5,
+      "AP50": 0.36105047338710705,
+      "AP50_95": 0.24280325343877748,
+      "recall50_conf025": 0.31333333333333335
+    },
+    {
+      "experiment": "E04",
+      "size": "medium",
+      "gt_instances": 227,
+      "classes_with_gt": 5,
+      "AP50": 0.8870292068550552,
+      "AP50_95": 0.6957123867004376,
+      "recall50_conf025": 0.8525252525252526
+    },
+    {
+      "experiment": "E04",
+      "size": "large",
+      "gt_instances": 429,
+      "classes_with_gt": 5,
+      "AP50": 0.9828083128825703,
+      "AP50_95": 0.8261937407230734,
+      "recall50_conf025": 0.9914506518043892
+    },
+    {
+      "experiment": "E04",
+      "size": "all",
+      "gt_instances": 678,
+      "classes_with_gt": 5,
+      "AP50": 0.946384052665368,
+      "AP50_95": 0.8060765582272795,
+      "recall50_conf025": 0.9450798240918357
+    }
+  ],
+  "limitations": [
+    "Single seed, validation only. Custom area-conditioned diagnostic, not official COCO or Ultralytics AP.",
+    "Small class support may be sparse; no statistical significance claimed.",
+    "Neither event-level safety metrics nor CPU end-to-end performance is measured."
+  ]
+}

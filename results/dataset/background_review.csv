@@ -1,0 +1,9 @@
+relative_path,filename_group,raw_annotations,decision,notes
+images/train/ultralytics-ppe-nov2026-085.jpg,ultralytics_prefix,1,retain_training_background,Forklift-only scene; no target object apparent in the reviewed contact sheet.
+images/train/ultralytics-ppe-nov2026-285.jpg,ultralytics_prefix,1,retain_training_background,Forklift-only scene; no target object apparent in the reviewed contact sheet.
+images/train/ultralytics-ppe-nov2026-335.jpg,ultralytics_prefix,1,retain_training_background,Forklift-only scene; no target object apparent in the reviewed contact sheet.
+images/train/ultralytics-ppe-nov2026-385.jpg,ultralytics_prefix,1,retain_training_background,Forklift-only scene; no target object apparent in the reviewed contact sheet.
+images/train/ultralytics-ppe-nov2026-485.jpg,ultralytics_prefix,2,retain_training_background,Forklift-only scene; no target object apparent in the reviewed contact sheet.
+images/train/ultralytics-ppe-nov2026-535.jpg,ultralytics_prefix,1,retain_training_background,Forklift-only scene; no target object apparent in the reviewed contact sheet.
+images/train/ultralytics-ppe-nov2026-635.jpg,ultralytics_prefix,1,retain_training_background,Forklift-only scene; no target object apparent in the reviewed contact sheet.
+images/train/ultralytics-ppe-nov2026-685.jpg,ultralytics_prefix,1,retain_training_background,Forklift-only scene; no target object apparent in the reviewed contact sheet.

@@ -1,0 +1,5 @@
+experiment,model,epochs,imgsz,batch,patience,optimizer,lr0,lrf,weight_decay,seed,amp,deterministic,rect,mosaic,workers,GPU,torch,ultralytics
+E01,YOLO11n 640,100,640,16,20,AdamW,0.001,0.01,0.0005,42,True,True,False,1.0,2,Tesla T4,2.11.0+cu130,8.4.245
+E02,RT-DETR-L 640,100,640,4,20,AdamW,0.0001,0.01,0.0005,42,False,False,False,1.0,2,Tesla T4,2.11.0+cu130,8.4.245
+E03,YOLO11n OS 640,100,640,16,20,AdamW,0.001,0.01,0.0005,42,True,True,False,1.0,2,Tesla T4,2.11.0+cu130,8.4.245
+E04,YOLO11n 960,100,960,16,20,AdamW,0.001,0.01,0.0005,42,True,True,False,1.0,2,Tesla T4,2.11.0+cu130,8.4.245

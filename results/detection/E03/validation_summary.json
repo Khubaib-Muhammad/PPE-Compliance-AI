@@ -1,0 +1,63 @@
+{
+    "split": "val",
+    "images": 150,
+    "map50": 0.9520194133040827,
+    "map50_95": 0.7962839411178199,
+    "precision": 0.9669010258069621,
+    "recall": 0.9321595257145525,
+    "per_class": [
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "instances": 230,
+            "precision": 0.9943410193396697,
+            "recall": 0.9478260869565217,
+            "mAP50": 0.95971278742224,
+            "mAP50_95": 0.886980719847206
+        },
+        {
+            "class_id": 1,
+            "class_name": "helmet",
+            "instances": 153,
+            "precision": 0.9933268154483397,
+            "recall": 0.9729040867345851,
+            "mAP50": 0.980001737015807,
+            "mAP50_95": 0.8652517660902435
+        },
+        {
+            "class_id": 2,
+            "class_name": "no_helmet",
+            "instances": 71,
+            "precision": 0.908496996425166,
+            "recall": 0.8390894710421648,
+            "mAP50": 0.8788677270379109,
+            "mAP50_95": 0.6378870032459244
+        },
+        {
+            "class_id": 3,
+            "class_name": "vest",
+            "instances": 159,
+            "precision": 0.9864346303773497,
+            "recall": 0.9874213836477987,
+            "mAP50": 0.9898518549079531,
+            "mAP50_95": 0.8730036774665928
+        },
+        {
+            "class_id": 4,
+            "class_name": "no_vest",
+            "instances": 65,
+            "precision": 0.9519056674442857,
+            "recall": 0.9135566001916923,
+            "mAP50": 0.9516629601365021,
+            "mAP50_95": 0.7182965389391326
+        }
+    ],
+    "validator_speed_ms_per_image": {
+        "preprocess": 1.9972291533485986,
+        "inference": 4.723560506657426,
+        "loss": 0.002011640050720113,
+        "postprocess": 1.4927986466257912
+    },
+    "approx_validator_processing_fps": 121.7494671838592,
+    "notes": "Validation recall is reported at Ultralytics' metric-selected operating point; timing excludes full video pipeline. Not final held-out test results."
+}

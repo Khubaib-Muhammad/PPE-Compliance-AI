@@ -1,0 +1,64 @@
+{
+    "split": "val",
+    "images": 150,
+    "imgsz": 960,
+    "map50": 0.9481331390072854,
+    "map50_95": 0.8082638764196388,
+    "precision": 0.9674164921312055,
+    "recall": 0.9417815528536877,
+    "per_class": [
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "instances": 230,
+            "precision": 0.9909223820588908,
+            "recall": 0.9492309037027651,
+            "mAP50": 0.9659169989397128,
+            "mAP50_95": 0.8982630284932045
+        },
+        {
+            "class_id": 1,
+            "class_name": "helmet",
+            "instances": 153,
+            "precision": 0.9994099375742211,
+            "recall": 0.9803921568627451,
+            "mAP50": 0.9801980198019802,
+            "mAP50_95": 0.9078671594139907
+        },
+        {
+            "class_id": 2,
+            "class_name": "no_helmet",
+            "instances": 71,
+            "precision": 0.9105792894605361,
+            "recall": 0.8732394366197183,
+            "mAP50": 0.8878394254324132,
+            "mAP50_95": 0.6582101891174771
+        },
+        {
+            "class_id": 3,
+            "class_name": "vest",
+            "instances": 159,
+            "precision": 0.9837010915514061,
+            "recall": 0.9811320754716981,
+            "mAP50": 0.9799457652771647,
+            "mAP50_95": 0.8737017225095955
+        },
+        {
+            "class_id": 4,
+            "class_name": "no_vest",
+            "instances": 65,
+            "precision": 0.9524697600109734,
+            "recall": 0.9249131916115125,
+            "mAP50": 0.9267654855851553,
+            "mAP50_95": 0.7032772825639253
+        }
+    ],
+    "validator_speed_ms_per_image": {
+        "preprocess": 3.3546575399911185,
+        "inference": 9.851471633325371,
+        "loss": 0.031970080017345026,
+        "postprocess": 1.196979366626086
+    },
+    "approx_validator_processing_fps": 69.4294566500564,
+    "notes": "Validation recall is reported at Ultralytics' metric-selected operating point; timing excludes full video pipeline. Not final held-out test results."
+}
